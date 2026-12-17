@@ -6,6 +6,31 @@
   if (location.origin !== "https://naveenvicky770.github.io" ||
       !/^\/home-cost\/(index\.html)?$/.test(location.pathname)) return;
 
+  // Load read-only badges on demand. The hits.sh SVG endpoints increment counts.
+  const stats = document.createElement("details");
+  stats.style.cssText = "text-align:center;color:#a1a1aa;font-size:12px";
+  stats.innerHTML = `
+    <summary style="cursor:pointer;padding:10px">Page stats</summary>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center"></div>
+    <p style="margin-top:8px">Visitors are estimated by browser. Totals may take a few minutes to update.</p>`;
+  (document.querySelector(".hc-wrap") || document.body).append(stats);
+  stats.addEventListener("toggle", () => {
+    if (!stats.open) return;
+    const row = stats.querySelector("div");
+    row.replaceChildren();
+    for (const [metric, label] of [["browsers", "Visitors"], ["views", "Page views"]]) {
+      const badge = new Image();
+      badge.alt = label + " unavailable";
+      badge.referrerPolicy = "no-referrer";
+      const params = new URLSearchParams({
+        url: "https://hits.sh/api/urns/github.io/hc-82de74a1/" + metric,
+        query: "$.total", label, color: "fbbf24", labelColor: "27272a",
+      });
+      badge.src = "https://img.shields.io/badge/dynamic/json?" + params;
+      row.append(badge);
+    }
+  });
+
   function count(metric) {
     return fetch("https://hits.sh/github.io/hc-82de74a1/" + metric + ".svg", {
       mode: "no-cors",
